@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from sentinelops.application.events import audit_hmac_key
 from sentinelops.core.config import Settings
 from sentinelops.infrastructure.db.database import Database
 from sentinelops.infrastructure.db.models import AuditEvent
@@ -15,9 +16,7 @@ class AuditChain:
         self._database = database
         self._settings = settings
 
-    def _hash(self, event: AuditEvent) -> str | None:
-        if self._settings.audit_hmac_key is None:
-            return None
+    def _hash(self, event: AuditEvent) -> str:
         canonical = json.dumps(
             {
                 "incident_id": event.incident_id,
@@ -32,7 +31,7 @@ class AuditChain:
             separators=(",", ":"),
         ).encode()
         return hmac.new(
-            self._settings.audit_hmac_key.get_secret_value().encode(),
+            audit_hmac_key(self._settings),
             canonical,
             hashlib.sha256,
         ).hexdigest()
@@ -55,7 +54,7 @@ class AuditChain:
                 previous_hash = event.event_hash
                 continue
             if event.prev_hash != previous_hash or not hmac.compare_digest(
-                event.event_hash, self._hash(event) or ""
+                event.event_hash, self._hash(event)
             ):
                 return {"valid": False, "checked": checked, "failed_sequence": event.sequence}
             previous_hash = event.event_hash

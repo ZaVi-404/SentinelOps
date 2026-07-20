@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 
 from sentinelops.agent.schemas import ApprovalDecision
 from sentinelops.application.events import EventPublisher
+from sentinelops.core.config import Settings
 from sentinelops.core.time import ensure_local, now_local
 from sentinelops.infrastructure.db.database import Database
 from sentinelops.infrastructure.db.models import ActionPlan, Approval, Incident
@@ -17,9 +18,9 @@ class ApprovalExpiredError(RuntimeError):
 
 
 class ApprovalService:
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database, settings: Settings) -> None:
         self._database = database
-        self._events = EventPublisher()
+        self._events = EventPublisher(settings)
 
     async def decide(
         self,

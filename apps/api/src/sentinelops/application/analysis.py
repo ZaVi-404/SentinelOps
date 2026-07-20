@@ -45,7 +45,7 @@ class AnalysisRunner:
         self._database = database
         self._graph_runtime = graph_runtime
         self._settings = settings
-        self._events = EventPublisher()
+        self._events = EventPublisher(settings)
 
     async def run(self, incident_id: str) -> None:
         initial_state = await self._mark_started(incident_id)

@@ -48,7 +48,6 @@ from sentinelops.infrastructure.db.models import Incident, IncidentEvent, User
 
 router = APIRouter(tags=["incidents"])
 simulator = OpsSimulator()
-event_publisher = EventPublisher()
 
 
 def to_incident_read(incident: Incident) -> IncidentRead:
@@ -151,6 +150,7 @@ async def create_incident(
     payload: IncidentCreate,
     session: AsyncSession = Depends(get_session),
     dispatcher: AnalysisDispatcher = Depends(get_dispatcher),
+    settings: Settings = Depends(get_app_settings),
 ) -> IncidentRead:
     try:
         scenario = simulator.get_scenario(payload.scenario_id)
@@ -172,7 +172,7 @@ async def create_incident(
     )
     session.add(incident)
     await session.flush()
-    await event_publisher.publish(
+    await EventPublisher(settings).publish(
         session,
         incident.id,
         "incident.created",
@@ -223,7 +223,7 @@ async def decide_approval(
 ) -> ApprovalRead:
     actor = approver.username if settings.auth_enabled else payload.actor
     try:
-        approval, created = await ApprovalService(database).decide(
+        approval, created = await ApprovalService(database, settings).decide(
             incident_id,
             decision=payload.decision,
             actor=actor,

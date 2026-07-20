@@ -6,12 +6,23 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sentinelops.core.config import get_settings
+from sentinelops.core.config import Settings, get_settings
 from sentinelops.core.redaction import redact_value
 from sentinelops.infrastructure.db.models import AuditEvent, IncidentEvent
 
+DEFAULT_AUDIT_HMAC_KEY = b"sentinelops-development-audit"
+
+
+def audit_hmac_key(settings: Settings) -> bytes:
+    if settings.audit_hmac_key is not None:
+        return settings.audit_hmac_key.get_secret_value().encode()
+    return DEFAULT_AUDIT_HMAC_KEY
+
 
 class EventPublisher:
+    def __init__(self, settings: Settings | None = None) -> None:
+        self._settings = settings
+
     async def publish(
         self,
         session: AsyncSession,
@@ -46,12 +57,7 @@ class EventPublisher:
             sort_keys=True,
             separators=(",", ":"),
         ).encode()
-        settings = get_settings()
-        key = (
-            settings.audit_hmac_key.get_secret_value().encode()
-            if settings.audit_hmac_key is not None
-            else b"sentinelops-development-audit"
-        )
+        key = audit_hmac_key(self._settings or get_settings())
         event_hash = hmac.new(key, canonical, hashlib.sha256).hexdigest()
         event = IncidentEvent(incident_id=incident_id, event_type=event_type, data=safe_payload)
         session.add(event)
