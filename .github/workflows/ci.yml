@@ -49,8 +49,10 @@ jobs:
         run: |
           mkdir -p reports
           set -o pipefail
+          set +e
           uv run pytest -m "not e2e and not performance" --cov --cov-report=xml --cov-fail-under=80 --tb=short -vv 2>&1 | tee reports/pytest-output.txt
           status=${PIPESTATUS[0]}
+          set -e
           if [ "$status" -ne 0 ]; then
             summary=$(tail -n 40 reports/pytest-output.txt | tr '\n' ' ' | sed 's/%/%25/g; s/::/: :/g')
             echo "::error title=Pytest failure::$summary"
