@@ -1,0 +1,23 @@
+[project]
+name = "sentinelops-evals"
+version = "0.1.0"
+description = "Offline evaluation runner for SentinelOps"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "sentinelops-api",
+    "sentinelops-ops-simulator",
+]
+
+[project.scripts]
+sentinelops-eval = "sentinelops_evals.runner:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sentinelops_evals"]
+
+[tool.uv.sources]
+sentinelops-api = { workspace = true }
+sentinelops-ops-simulator = { workspace = true }

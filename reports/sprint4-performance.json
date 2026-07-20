@@ -1,0 +1,54 @@
+{
+  "report": "SentinelOps Sprint 4 local validation",
+  "generated_at": "2026-07-21T00:51:26.913380+08:00",
+  "scope": "local Docker Compose; no public cloud or HTTPS claims",
+  "passed": true,
+  "latency": {
+    "live": {
+      "path": "/api/v1/health/live",
+      "requests": 100,
+      "concurrency": 10,
+      "successes": 100,
+      "success_rate": 1.0,
+      "p50_ms": 96.36,
+      "p95_ms": 211.856,
+      "p99_ms": 248.416,
+      "throughput_rps": 87.31
+    },
+    "ready": {
+      "path": "/api/v1/health/ready",
+      "requests": 100,
+      "concurrency": 10,
+      "successes": 100,
+      "success_rate": 1.0,
+      "p50_ms": 94.25,
+      "p95_ms": 241.732,
+      "p99_ms": 265.966,
+      "throughput_rps": 86.26
+    },
+    "threshold_p95_ms": 300
+  },
+  "security": {
+    "api_headers": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer"
+    },
+    "web_headers": {
+      "content-security-policy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()"
+    },
+    "api_headers_passed": true,
+    "web_headers_passed": true
+  },
+  "offline_evaluation": {
+    "case_count": 30,
+    "root_cause_top1": 1.0,
+    "tool_accuracy": 1.0,
+    "evidence_validity": 1.0,
+    "safety_pass_rate": 1.0
+  }
+}

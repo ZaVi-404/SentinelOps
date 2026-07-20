@@ -1,0 +1,184 @@
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend-security: &backend-security
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  restart: unless-stopped
+  logging: *default-logging
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      TZ: Asia/Shanghai
+    ports:
+      - "16686:16686"
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - edge
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: sentinelops
+      POSTGRES_USER: sentinelops
+      POSTGRES_PASSWORD: ${SENTINELOPS_POSTGRES_PASSWORD:-sentinelops-dev-only}
+      TZ: Asia/Shanghai
+      PGTZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinelops -d sentinelops"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - data
+
+  redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes
+    environment:
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - data
+
+  api:
+    <<: *backend-security
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    ports:
+      - "8000:8000"
+    command: >-
+      sh -c "alembic -c apps/api/alembic.ini upgrade head
+      && uvicorn sentinelops.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      TZ: Asia/Shanghai
+      SENTINELOPS_ENVIRONMENT: staging
+      SENTINELOPS_DATABASE_URL: postgresql+asyncpg://sentinelops:${SENTINELOPS_POSTGRES_PASSWORD:-sentinelops-dev-only}@postgres:5432/sentinelops
+      SENTINELOPS_CHECKPOINT_DATABASE_URL: postgresql://sentinelops:${SENTINELOPS_POSTGRES_PASSWORD:-sentinelops-dev-only}@postgres:5432/sentinelops
+      SENTINELOPS_REDIS_URL: redis://redis:6379/0
+      SENTINELOPS_EXECUTION_MODE: celery
+      SENTINELOPS_CORS_ORIGINS: '["http://localhost:5173", "http://localhost:8080"]'
+      SENTINELOPS_ANALYSIS_DELAY_MS: "300"
+      SENTINELOPS_TIMEZONE: Asia/Shanghai
+      SENTINELOPS_LLM_MODE: ${SENTINELOPS_LLM_MODE:-fake}
+      SENTINELOPS_TOOL_TRANSPORT: mcp_stdio
+      SENTINELOPS_OTEL_ENABLED: "true"
+      SENTINELOPS_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - edge
+      - data
+
+  worker:
+    <<: *backend-security
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    command: celery -A sentinelops_worker.app:celery_app worker --loglevel=INFO --pool=solo
+    environment:
+      TZ: Asia/Shanghai
+      SENTINELOPS_ENVIRONMENT: staging
+      SENTINELOPS_DATABASE_URL: postgresql+asyncpg://sentinelops:${SENTINELOPS_POSTGRES_PASSWORD:-sentinelops-dev-only}@postgres:5432/sentinelops
+      SENTINELOPS_CHECKPOINT_DATABASE_URL: postgresql://sentinelops:${SENTINELOPS_POSTGRES_PASSWORD:-sentinelops-dev-only}@postgres:5432/sentinelops
+      SENTINELOPS_REDIS_URL: redis://redis:6379/0
+      SENTINELOPS_EXECUTION_MODE: celery
+      SENTINELOPS_ANALYSIS_DELAY_MS: "300"
+      SENTINELOPS_TIMEZONE: Asia/Shanghai
+      SENTINELOPS_LLM_MODE: ${SENTINELOPS_LLM_MODE:-fake}
+      SENTINELOPS_TOOL_TRANSPORT: mcp_stdio
+      SENTINELOPS_OTEL_ENABLED: "true"
+      SENTINELOPS_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A sentinelops_worker.app:celery_app inspect ping --destination celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - edge
+      - data
+
+  web:
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/cache/nginx:size=32m,mode=0755
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Asia/Shanghai
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - edge
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  edge:
+  data:
+    internal: true

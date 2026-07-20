@@ -1,0 +1,11 @@
+﻿{
+    "generated_at":  "2026-07-21T01:01:04+08:00",
+    "scope":  "local Docker Compose recovery drill",
+    "api_uid":  "10001",
+    "web_uid":  "101",
+    "api_restart_recovery_seconds":  10.604,
+    "postgres_outage_detected":  true,
+    "postgres_recovery_seconds":  1.188,
+    "worker_restart_recovery_seconds":  10.742,
+    "passed":  true
+}
