@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.egg-info/
+.venv/
+.uv-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Runtime data and logs
+.env
+data/
+logs/
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Frontend
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+.docker/
+docker-config/
+
+# virtual environment
+.env
