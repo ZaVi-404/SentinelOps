@@ -46,7 +46,22 @@ jobs:
       - name: Python type check
         run: uv run mypy apps/api/src apps/worker/src packages/ops-simulator/src
       - name: Python tests and coverage
-        run: uv run pytest -m "not e2e and not performance" --cov --cov-report=xml --cov-fail-under=80
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          uv run pytest -m "not e2e and not performance" --cov --cov-report=xml --cov-fail-under=80 --tb=short -vv 2>&1 | tee reports/pytest-output.txt
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            summary=$(tail -n 40 reports/pytest-output.txt | tr '\n' ' ' | sed 's/%/%25/g; s/::/: :/g')
+            echo "::error title=Pytest failure::$summary"
+            {
+              echo "### Pytest failure tail"
+              echo '```text'
+              tail -n 120 reports/pytest-output.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
       - name: Frontend install, lint, unit test and build
         working-directory: apps/web
         run: |
@@ -66,6 +81,7 @@ jobs:
           name: quality-reports
           path: |
             coverage.xml
+            reports/pytest-output.txt
             apps/web/playwright-report/
           retention-days: 14
 
