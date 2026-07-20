@@ -95,7 +95,7 @@ Sprint 4 于 2026-07-21 完成无公网资源条件下的 S4-01、S4-03、S4-04�
 | 任务 | 状态 | 实际交付 |
 |---|---|---|
 | S4-01 | 完成 | 后端真正多阶段镜像、API/Worker UID 10001、Web UID 101、健康检查、只读根文件系统、能力删除、隔离网络和日志轮转 |
-| S4-03 | 配置完成 | GitHub Actions 覆盖 lint/type/test/build/E2E/eval/pip-audit/Bandit/Trivy；本地等价质量门禁通过，远程运行待创建 GitHub 仓库后验证 |
+| S4-03 | 完成 | GitHub Actions 覆盖 lint/type/test/build/E2E/eval/pip-audit/Bandit/Trivy；远程 run 29779137292 在 commit 99c4156 上全绿 |
 | S4-04 | 完成 | 并发性能基线、HTTP/容器安全基线、API/Worker 重启与 PostgreSQL 中断恢复演练及 JSON/Markdown 报告 |
 | S4-06 | 完成 | 5 分钟演示脚本、Mermaid 架构说明、桌面/移动端脱敏截图和本地发布说明 |
 | S4-07 | 完成 | 使用本轮实测数据更新简历描述、项目成果和能力边界，不写公网 HTTPS 或生产 SLA |

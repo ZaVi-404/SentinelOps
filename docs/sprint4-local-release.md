@@ -19,7 +19,7 @@ uv run python scripts/sprint4_report.py
 ## 交付证据
 
 - Docker Compose：非 root、健康检查、只读文件系统、能力删除、日志轮转和隔离网络。
-- GitHub Actions：Python/React 质量门禁、离线评测、依赖审计、Bandit、Docker 构建与 Trivy 扫描。
+- GitHub Actions：Python/React 质量门禁、离线评测、依赖审计、Bandit、Docker 构建与 Trivy 扫描；远程验证见 `reports/sprint4-ci.md`。
 - 性能报告：`reports/sprint4-performance.{json,md}`。
 - 恢复报告：`reports/sprint4-drill.{json,md}`。
 - 演示截图：`docs/assets/sentinelops-desktop.png` 与 `docs/assets/sentinelops-mobile.png`。

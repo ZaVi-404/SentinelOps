@@ -8,7 +8,7 @@ SentinelOps 是一个证据驱动的 SRE 事件响应 Agent 纵向切片。它�
 
 Sprint 2 已加入可切换的 OpenAI-compatible 结构化推理、MCP stdio 工具网关、Runbook pgvector 检索、确定性策略引擎、人工审批 interrupt/resume、幂等模拟执行和恢复验证。Fake provider 仍是测试与离线演示默认值；Compose 读取 `.env` 后使用真实供应商，但只允许调用模拟写工具。
 
-Sprint 4 本地发布基线已完成：API/Worker 和 Web 均以非 root 用户运行，Compose 启用健康检查、只读文件系统、能力删除、网络隔离和日志轮转；GitHub Actions 定义覆盖质量门禁、离线评测和安全扫描。由于当前没有云服务器和域名，Caddy HTTPS 与真实生产部署尚未宣称完成。
+Sprint 4 本地发布基线已完成：API/Worker 和 Web 均以非 root 用户运行，Compose 启用健康检查、只读文件系统、能力删除、网络隔离和日志轮转；GitHub Actions 已远程验证质量门禁、离线评测、依赖审计和 Trivy 镜像扫描全绿。由于当前没有云服务器和域名，Caddy HTTPS 与真实生产部署尚未宣称完成。
 
 ## 快速启动
 
@@ -103,7 +103,7 @@ uv run python scripts/sprint4_report.py
 
 Sprint 3 增加 JWT/RBAC、Argon2、Prompt Injection 隔离、HMAC 审计链、OpenTelemetry/Langfuse、Jaeger、token/成本显示和 30 条离线评测。运行 `uv run sentinelops-eval` 会在 `reports/` 生成 JSON 和 Markdown 报告，任何质量阈值不达标都会返回非零退出码。
 
-Sprint 4 当前只完成本地发布范围。GitHub Actions 文件已经建立，但远程运行、npm 官方漏洞审计和 Trivy 结果要在项目推送到 GitHub 后产生；公网 HTTPS、数据库远程备份恢复和上一镜像回滚属于待完成的 S4-02/S4-05。
+Sprint 4 当前完成本地发布范围，并已通过 GitHub Actions 远程验证；CI 结果记录在 `reports/sprint4-ci.md`。公网 HTTPS、数据库远程备份恢复和上一镜像回滚属于待完成的 S4-02/S4-05。
 
 ## 演示与架构资料
 
