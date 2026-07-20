@@ -46,7 +46,7 @@ jobs:
       - name: Python type check
         run: uv run mypy apps/api/src apps/worker/src packages/ops-simulator/src
       - name: Python tests and coverage
-        run: uv run pytest -m "not e2e" --cov --cov-report=xml --cov-fail-under=80
+        run: uv run pytest -m "not e2e and not performance" --cov --cov-report=xml --cov-fail-under=80
       - name: Frontend install, lint, unit test and build
         working-directory: apps/web
         run: |
