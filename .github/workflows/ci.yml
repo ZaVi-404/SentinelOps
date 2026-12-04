@@ -77,7 +77,7 @@ jobs:
       - name: Browser end-to-end tests
         working-directory: apps/web
         run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: quality-reports
@@ -99,7 +99,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --all-groups
       - run: uv run sentinelops-eval --output reports/ci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: offline-evaluation
           path: reports/ci/
